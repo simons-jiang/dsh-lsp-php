@@ -1,0 +1,14 @@
+{
+  "name": "acme/money",
+  "description": "Tiny money value object used by the demo.",
+  "type": "library",
+  "license": "MIT",
+  "autoload": {
+    "psr-4": {
+      "Acme\\Money\\": "src/"
+    },
+    "files": [
+      "src/helpers.php"
+    ]
+  }
+}

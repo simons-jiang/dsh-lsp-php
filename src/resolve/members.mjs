@@ -1,0 +1,138 @@
+/**
+ * 类型成员查找：方法、属性、类常量、枚举 case，以及类型层级遍历。
+ *
+ * 查找顺序按 PHP 的语义：自己 → trait → 父类 → 接口。PHP 没有重载，
+ * 同名方法以最先命中的为准；方法名大小写不敏感，属性名与常量名大小写敏感。
+ */
+
+import { typeDeclOf } from './types.mjs'
+
+/** 类型层级（含自己），按查找优先级排列。 */
+export function hierarchyOf(index, type) {
+  const order = []
+  const visited = new Set()
+  const queue = [type]
+  while (queue.length > 0) {
+    const current = queue.shift()
+    if (current === undefined || current === null) continue
+    const key = String(current.fqn ?? '').toLowerCase()
+    if (key === '' || visited.has(key)) continue
+    visited.add(key)
+    order.push(current)
+    const parents = []
+    for (const fqn of [...(current.traits ?? []), ...(current.extends ?? []), ...(current.implements ?? [])]) {
+      const decl = typeDeclOf(index, fqn)
+      if (decl !== undefined) parents.push(decl)
+      else parents.push({ fqn, name: String(fqn).split('\\').pop(), external: true, members: [] })
+    }
+    queue.push(...parents)
+  }
+  return order
+}
+
+/** 在当前类型层级里找方法；返回 `{ type, member }`。 */
+export function findMethod(index, type, name) {
+  if (type === undefined || type === null || type.external === true) return undefined
+  const lower = name.toLowerCase()
+  for (const current of hierarchyOf(index, type)) {
+    const member = (current.members ?? []).find((entry) => entry.kind === 'method' && entry.name.toLowerCase() === lower)
+    if (member !== undefined) return { type: current, member }
+  }
+  return undefined
+}
+
+/** 在当前类型层级里找属性（含构造器提升）。 */
+export function findProperty(index, type, name) {
+  if (type === undefined || type === null || type.external === true) return undefined
+  for (const current of hierarchyOf(index, type)) {
+    const member = (current.members ?? []).find((entry) => entry.kind === 'property' && entry.name === name)
+    if (member !== undefined) return { type: current, member }
+  }
+  return undefined
+}
+
+/** 在当前类型层级里找类常量（大小写敏感，先精确再忽略大小写）。 */
+export function findClassConstant(index, type, name) {
+  if (type === undefined || type === null || type.external === true) return undefined
+  const hierarchy = hierarchyOf(index, type)
+  for (const current of hierarchy) {
+    const member = (current.members ?? []).find((entry) => entry.kind === 'const' && entry.name === name)
+    if (member !== undefined) return { type: current, member }
+  }
+  const lower = name.toLowerCase()
+  for (const current of hierarchy) {
+    const member = (current.members ?? []).find((entry) => entry.kind === 'const' && entry.name.toLowerCase() === lower)
+    if (member !== undefined) return { type: current, member }
+  }
+  return undefined
+}
+
+/** 枚举 case。 */
+export function findEnumCase(index, type, name) {
+  if (type === undefined || type === null || type.external === true) return undefined
+  for (const current of hierarchyOf(index, type)) {
+    const member = (current.members ?? []).find((entry) => entry.kind === 'enumCase' && entry.name === name)
+    if (member !== undefined) return { type: current, member }
+  }
+  return undefined
+}
+
+/** 类常量或枚举 case（`Foo::X` 两种都可能是）。 */
+export function findConstantOrCase(index, type, name) {
+  return findClassConstant(index, type, name) ?? findEnumCase(index, type, name)
+}
+
+/** 在直接父类里找方法（`parent::m()`）。 */
+export function findParentMethod(index, type, name) {
+  for (const parent of type?.extends ?? []) {
+    const decl = typeDeclOf(index, parent)
+    if (decl === undefined) continue
+    const found = findMethod(index, decl, name)
+    if (found !== undefined) return found
+  }
+  return undefined
+}
+
+/** 类型里声明了同名方法的子类型（用于实现查询），返回 `{ type, member }[]`。 */
+export function overridingMethods(index, ownerType, member) {
+  const found = []
+  const lower = member.name.toLowerCase()
+  for (const fqn of subtypeClosureOf(index, ownerType.fqn)) {
+    const type = typeDeclOf(index, fqn)
+    if (type === undefined) continue
+    if (type.kind === 'interface' || type.kind === 'trait') continue
+    const override = (type.members ?? []).find((entry) => entry.kind === 'method' && entry.name.toLowerCase() === lower)
+    if (override !== undefined) found.push({ type, member: override })
+  }
+  return found
+}
+
+/** 子类型 FQN 列表（避免与 types.mjs 的循环依赖，这里走索引映射）。 */
+function subtypeClosureOf(index, fqn) {
+  const found = []
+  const seen = new Set([String(fqn).toLowerCase()])
+  let frontier = [...seen]
+  while (frontier.length > 0) {
+    const next = []
+    for (const parentKey of frontier) {
+      for (const child of index.maps.subtypesByFqn.get(parentKey) ?? []) {
+        const key = child.toLowerCase()
+        if (seen.has(key)) continue
+        seen.add(key)
+        found.push(child)
+        next.push(key)
+      }
+    }
+    frontier = next
+  }
+  return found
+}
+
+/** 使用某个 trait 的类（trait 的「实现」）。 */
+export function traitUsers(index, traitFqn) {
+  return (index.maps.subtypesByFqn.get(String(traitFqn).toLowerCase()) ?? [])
+    .map((fqn) => typeDeclOf(index, fqn))
+    .filter((type) => type !== undefined)
+}
+
+

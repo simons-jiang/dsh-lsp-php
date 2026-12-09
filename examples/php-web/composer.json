@@ -1,0 +1,23 @@
+{
+  "name": "dsh/demo-php-web",
+  "description": "Minimal PHP web app used as the navigation fixture for dsh-lsp-php.",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.2",
+    "acme/money": "^1.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    },
+    "files": [
+      "src/Support/helpers.php"
+    ]
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  }
+}

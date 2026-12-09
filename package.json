@@ -1,0 +1,54 @@
+{
+  "name": "dsh-lsp-php",
+  "version": "0.0.1",
+  "description": "Read-only PHP language server for DeepSeek Harness: definition, references, implementation and hover, with a compact index kept outside the workspace.",
+  "type": "module",
+  "bin": {
+    "dsh-lsp-php": "bin/dsh-lsp-php.mjs"
+  },
+  "exports": {
+    ".": "./src/main.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "vendor/",
+    "docs/*.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node ./bin/dsh-lsp-php.mjs --stdio",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check ./bin/dsh-lsp-php.mjs && node --check ./src/main.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "dsh",
+    "lsp",
+    "php",
+    "language-server",
+    "read-only"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "vscode-languageserver": "^11.0.2",
+    "vscode-languageserver-textdocument": "^1.0.16",
+    "web-tree-sitter": "0.25.0"
+  },
+  "author": "simons-jiang",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simons-jiang/dsh-lsp-php.git"
+  },
+  "homepage": "https://github.com/simons-jiang/dsh-lsp-php#readme",
+  "bugs": {
+    "url": "https://github.com/simons-jiang/dsh-lsp-php/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
