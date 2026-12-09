@@ -159,6 +159,28 @@ Java/TypeScript 配置时的合并写法、Windows 路径、验证与卸载）�
 
 ## 架构
 
+![dsh-lsp-php 架构](docs/diagrams/architecture.svg)
+
+矢量源文件 [architecture.svg](docs/diagrams/architecture.svg)｜2x 位图 [architecture.png](docs/diagrams/architecture.png)。
+图中蓝色是 DSH 宿主、绿色是服务器子进程、紫色是它读写的外部数据；编号对应下面一次查询的完整链路。
+
+### 一次查询的数据流
+
+1. **`dsh-ide-window`**：双击 / `⌘+单击` / 悬停 → 宿主路由 `POST /dsh-ide/lsp`，带上工作区相对路径与 0 基 UTF-16 位置。
+2. **`dsh-lsp`**：`ctx.lsp.query()` 按 `extensionToLanguage` 选 `php` provider。
+3. **`dsh-lsp-stdio`**：从 `ctx.fs` 读整份源码，发 `didOpen`（languageId `php`）→ 请求 → `didClose`；同一工作区串行。
+4. **`src/main.mjs`**：handler 先 `await ready`，再把位置交给 `src/service.mjs`；`ContextStore` 用 didOpen 文本解析当前文件（AST 缓存 LRU 64），文本与磁盘一致时直接复用。
+5. **`src/resolve/`**：`symbolAt` 把光标变成符号 → `resolveTargets` 做类型展开（`use` 别名 / 当前命名空间）→ 接收者类型推断 → 成员/层级查找 → 得到声明目标。定义返回目标位置；引用用 `filesByName` / `filesByUseFqn` 选候选文件逐个解析匹配；实现走子类型闭包；悬停渲染签名。
+6. **返回**：`Location[]` / `Hover` → provider 规范化 → 宿主转 1 基行号 → 浏览器；`didClose` 释放临时文档。索引和查询上下文都留在服务器进程内，不写项目。
+
+### 启动与刷新
+
+- **冷启动**：`initialize` 立即返回 → 后台 `listPhpFiles` → 逐个 `stat`/解析 → `buildMaps` → Composer 外部闭包 → `gzip` 落盘 → `ready`。
+- **暖启动**：`loadIndex` 校验 `manifest.version` + `rootUri` → `gunzip + JSON.parse` → `buildMaps` → `ready`；随后后台按 mtime/size 核对，变化的文件重解析、消失的文件丢弃，结果原子替换并落盘。
+- **增量**：查询前按 `refreshIntervalMs`（默认 3s）节流触发后台刷新；刷新期间查询继续读旧快照，替换是整体换引用，不会看到半成品。
+
+### 代码结构
+
 ```
 bin/dsh-lsp-php.mjs          可执行入口
 src/main.mjs                 stdio LSP 握手、能力、文档同步、四个 handler
@@ -178,13 +200,6 @@ src/resolve/hover.mjs        悬停渲染
 vendor/tree-sitter-php.wasm  PHP 语法（tree-sitter-php 0.24.2，含 PHP 8.4 支持）
 examples/php-web/            端到端测试用的 PHP Web 项目
 ```
-
-请求生命周期（与 `dsh-lsp-stdio` 的约定一致）：
-
-1. DSH 每个查询从 `ctx.fs` 读整份源码，发 `didOpen`（languageId `php`）→ 请求 → `didClose`；
-2. 服务器 `initialize` 立即返回，索引在后台构建/加载；查询侧 `await ready`；
-3. 位置按 0 基 UTF-16；返回 `Location[]` 或 `Hover`；
-4. 同一 workspace 的查询在 DSH 侧串行，服务器不做并发假设。
 
 更细的算法与取舍见 [docs/architecture.md](docs/architecture.md)，
 与 `dsh-ide-window` 的对接细节见 [docs/dsh-integration.md](docs/dsh-integration.md)。

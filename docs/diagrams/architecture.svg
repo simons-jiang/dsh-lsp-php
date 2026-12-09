@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1210" viewBox="0 0 1440 1210" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif">
+<defs>
+<marker id="a" markerWidth="9" markerHeight="7" refX="8.5" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 z" fill="#5aa9ff"/></marker>
+<marker id="g" markerWidth="9" markerHeight="7" refX="8.5" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 z" fill="#5fd39a"/></marker>
+<marker id="p" markerWidth="9" markerHeight="7" refX="8.5" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 z" fill="#b18cff"/></marker>
+</defs>
+<rect x="0" y="0" width="1440" height="1210" rx="0" fill="#0d1117" stroke="none" stroke-width="0" opacity="1"/>
+<text x="48" y="60" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="28" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">dsh-lsp-php 架构</text>
+<text x="48" y="88" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">只读 PHP LSP · 四个导航能力 · 索引落在工作区外 · 查询驱动启动</text>
+<text x="1392" y="58" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11" fill="#7488a0" font-weight="400" text-anchor="end" letter-spacing="0" opacity="1">dsh-lsp-php 0.0.1</text>
+<text x="1392" y="76" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11" fill="#7488a0" font-weight="400" text-anchor="end" letter-spacing="0" opacity="1">DSH 0.2.2-rc.5 / desktop</text>
+<rect x="40" y="112" width="1360" height="150" rx="14" fill="#0f1a26" stroke="#24476b" stroke-width="1.2" opacity="1" stroke-dasharray="6 5"/>
+<text x="62" y="140" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5aa9ff" font-weight="400" text-anchor="start" letter-spacing="0.6" opacity="1">DSH 宿主进程（profile: desktop）</text>
+<rect x="60" y="152" width="300" height="94" rx="10" fill="#12212f" stroke="#2f5a85" stroke-width="1.2" opacity="1"/>
+<text x="78" y="177" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="15" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">dsh-ide-window</text>
+<text x="78" y="199" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">双击 / ⌘+单击 / 悬停</text>
+<text x="78" y="219" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">宿主路由 POST /dsh-ide/lsp</text>
+<text x="78" y="236" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">位置转 1 基行号</text>
+<rect x="440" y="152" width="280" height="94" rx="10" fill="#12212f" stroke="#2f5a85" stroke-width="1.2" opacity="1"/>
+<text x="458" y="177" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="15" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">dsh-lsp</text>
+<text x="458" y="199" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="12" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">ctx.lsp.query()</text>
+<text x="458" y="219" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">按 extensionToLanguage</text>
+<text x="458" y="236" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">&#x27;.php&#x27; / &#x27;.phtml&#x27; → php</text>
+<rect x="800" y="152" width="580" height="94" rx="10" fill="#12212f" stroke="#2f5a85" stroke-width="1.2" opacity="1"/>
+<text x="818" y="177" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="15" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">dsh-lsp-stdio</text>
+<text x="818" y="199" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">每工作区一实例 · 串行队列</text>
+<text x="818" y="219" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">临时打开：didOpen（整份文本）→ 请求 → didClose</text>
+<text x="818" y="236" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">UTF-16 · Location[] / Hover · shutdown → exit</text>
+<path d="M360,200 L432,200" fill="none" stroke="#5aa9ff" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="400" cy="200" r="9" fill="#0d1117" stroke="#5aa9ff" stroke-width="1.4"/>
+<text x="400" y="203.8" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#5aa9ff" font-weight="600" text-anchor="middle" letter-spacing="0" opacity="1">1</text>
+<path d="M720,200 L792,200" fill="none" stroke="#5aa9ff" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="760" cy="200" r="9" fill="#0d1117" stroke="#5aa9ff" stroke-width="1.4"/>
+<text x="760" y="203.8" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#5aa9ff" font-weight="600" text-anchor="middle" letter-spacing="0" opacity="1">2</text>
+<path d="M1090,246 L1090,306" fill="none" stroke="#5fd39a" stroke-width="1.6" marker-end="url(#g)"/>
+<circle cx="1090" cy="278" r="9" fill="#0d1117" stroke="#5fd39a" stroke-width="1.4"/>
+<text x="1090" y="281.8" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#5fd39a" font-weight="600" text-anchor="middle" letter-spacing="0" opacity="1">3</text>
+<text x="1106" y="268" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">spawn: node bin/dsh-lsp-php.mjs --stdio</text>
+<text x="1106" y="288" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">initialize(initializationOptions) → 立即返回 · 后台建索引</text>
+<text x="1106" y="303" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">查询侧 await state.ready</text>
+<rect x="40" y="318" width="1360" height="420" rx="14" fill="#0e1a14" stroke="#2c5740" stroke-width="1.2" opacity="1" stroke-dasharray="6 5"/>
+<text x="62" y="346" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5fd39a" font-weight="400" text-anchor="start" letter-spacing="0.6" opacity="1">dsh-lsp-php · Node 子进程 · stdio · 只读</text>
+<rect x="60" y="362" width="330" height="92" rx="10" fill="#12251b" stroke="#33704f" stroke-width="1.2" opacity="1"/>
+<text x="78" y="387" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="14.5" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">src/main.mjs</text>
+<text x="78" y="409" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">stdio 连接 · 能力声明（4 个 provider）</text>
+<text x="78" y="429" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">TextDocuments：didOpen / didClose</text>
+<text x="78" y="445" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">位置编码 UTF-16 · 日志只写 stderr</text>
+<path d="M398,408 L462,408" fill="none" stroke="#5fd39a" stroke-width="1.6" marker-end="url(#g)"/>
+<circle cx="430" cy="408" r="9" fill="#0d1117" stroke="#5fd39a" stroke-width="1.4"/>
+<text x="430" y="411.8" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#5fd39a" font-weight="600" text-anchor="middle" letter-spacing="0" opacity="1">4</text>
+<rect x="470" y="362" width="330" height="92" rx="10" fill="#12251b" stroke="#33704f" stroke-width="1.2" opacity="1"/>
+<text x="488" y="387" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="14.5" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">src/service.mjs</text>
+<text x="488" y="409" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">createService → warmUp()（后台）</text>
+<text x="488" y="429" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">maybeRefresh → locate → resolve 编排</text>
+<text x="488" y="445" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">索引快照整体替换 · 查询 await ready</text>
+<path d="M560,454 L560,490" fill="none" stroke="#5fd39a" stroke-width="1.6" marker-end="url(#g)"/>
+<text x="572" y="478" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">构建 / 刷新</text>
+<path d="M700,454 L700,490" fill="none" stroke="#5fd39a" stroke-width="1.6" marker-end="url(#g)"/>
+<circle cx="700" cy="470" r="9" fill="#0d1117" stroke="#5fd39a" stroke-width="1.4"/>
+<text x="700" y="473.8" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#5fd39a" font-weight="600" text-anchor="middle" letter-spacing="0" opacity="1">5</text>
+<text x="716" y="486" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">查询</text>
+<path d="M860,454 C900,470 980,470 1010,490" fill="none" stroke="#5fd39a" stroke-width="1.6" marker-end="url(#g)"/>
+<text x="900" y="478" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">外部闭包</text>
+<rect x="60" y="496" width="430" height="222" rx="10" fill="#12251b" stroke="#33704f" stroke-width="1.2" opacity="1"/>
+<text x="78" y="522" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13.5" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">index / 索引层</text>
+<text x="78" y="550" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">workspace.mjs</text>
+<text x="210" y="550" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">发现 *.php（跳过 vendor / storage / cache）</text>
+<text x="78" y="576" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">parse.mjs</text>
+<text x="210" y="576" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">tree-sitter → 命名空间 / use / 声明</text>
+<text x="78" y="602" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">build.mjs</text>
+<text x="210" y="602" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">filesByName · typesByFqn · subtypesByFqn</text>
+<text x="78" y="628" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">store.mjs</text>
+<text x="210" y="628" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">gzip(JSON) · 临时文件 + rename</text>
+<text x="78" y="682" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">索引只存声明事实，不存语法树 / 源码</text>
+<text x="78" y="700" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">names 供引用候选过滤；typeRefs 供外部闭包</text>
+<rect x="510" y="496" width="430" height="222" rx="10" fill="#12251b" stroke="#33704f" stroke-width="1.2" opacity="1"/>
+<text x="528" y="522" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13.5" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">resolve / 查询层</text>
+<text x="528" y="550" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">context.mjs</text>
+<text x="528" y="565" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">FileContext · AST 缓存 LRU 64</text>
+<text x="528" y="584" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">symbol.mjs</text>
+<text x="528" y="599" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">光标 → 符号（声明 / 调用 / 类型 / 变量）</text>
+<text x="528" y="618" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">types · members · scope</text>
+<text x="528" y="633" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">名字展开 · 层级 · 接收者类型推断</text>
+<text x="528" y="652" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">resolve.mjs / hover.mjs</text>
+<text x="528" y="667" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">定义 / 引用 / 实现 / 悬停渲染</text>
+<text x="528" y="700" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">推断不出来就返回空，绝不按同名瞎猜</text>
+<rect x="960" y="496" width="420" height="222" rx="10" fill="#12251b" stroke="#33704f" stroke-width="1.2" opacity="1"/>
+<text x="978" y="522" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13.5" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">external / 外部类型</text>
+<text x="978" y="550" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">composer.mjs</text>
+<text x="1078" y="550" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">classmap / PSR-4 / PSR-0 / files</text>
+<text x="978" y="576" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">build.mjs</text>
+<text x="1078" y="576" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">按需解析单文件 → 沿父类 BFS</text>
+<text x="978" y="602" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">求值器</text>
+<text x="1078" y="602" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">只认 __DIR__ / dirname / 拼接</text>
+<text x="978" y="628" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#5fd39a" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">上限</text>
+<text x="1078" y="628" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">externalLimit 6000 · 20 s 预算</text>
+<text x="978" y="682" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">工作区索引跳过 vendor，按需补类型闭包</text>
+<text x="978" y="700" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">不执行 PHP · 不跑 composer install</text>
+<path d="M200,718 L200,780" fill="none" stroke="#b18cff" stroke-width="1.6" marker-end="url(#p)"/>
+<text x="212" y="756" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">读 .php</text>
+<path d="M380,718 L380,780" fill="none" stroke="#b18cff" stroke-width="1.6" marker-end="url(#p)"/>
+<text x="392" y="756" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">写索引（gzip 原子）</text>
+<path d="M1160,718 L1160,780" fill="none" stroke="#b18cff" stroke-width="1.6" marker-end="url(#p)"/>
+<text x="1172" y="756" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">按需读 autoload / 单个类文件</text>
+<rect x="60" y="790" width="380" height="112" rx="12" fill="#151024" stroke="#3a2d5c" stroke-width="1.2" opacity="1"/>
+<text x="78" y="816" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="14" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">工作区 *.php</text>
+<text x="78" y="838" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">全量发现：跳过 vendor / storage / cache</text>
+<text x="78" y="858" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">单文件 ≤ maxFileBytes（2 MB）</text>
+<text x="78" y="878" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">查询文件优先用 didOpen 的当前文本</text>
+<rect x="500" y="790" width="400" height="112" rx="12" fill="#151024" stroke="#3a2d5c" stroke-width="1.2" opacity="1"/>
+<text x="518" y="816" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="14" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">索引目录（工作区外）</text>
+<text x="518" y="838" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#b18cff" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">&lt;DSH_HOME&gt;/lsp-data/dsh-lsp-php/&lt;wsId&gt;/</text>
+<text x="518" y="858" font-family="'SF Mono','JetBrains Mono',Menlo,monospace" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">index.json.gz · manifest.json</text>
+<text x="518" y="878" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">按 rootUri 的 sha1 前 16 位隔离 · 项目零写入</text>
+<rect x="950" y="790" width="430" height="112" rx="12" fill="#151024" stroke="#3a2d5c" stroke-width="1.2" opacity="1"/>
+<text x="968" y="816" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="14" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">Composer / vendor</text>
+<text x="968" y="838" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">composer.json + vendor/composer/autoload_*.php</text>
+<text x="968" y="858" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">命中 FQN 才解析单个文件；autoload_files 整文件</text>
+<text x="968" y="878" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">可关闭：composer: false</text>
+<rect x="40" y="926" width="1360" height="244" rx="14" fill="#0b0f14" stroke="#21262d" stroke-width="1.2" opacity="1"/>
+<text x="62" y="954" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12.5" fill="#e6edf3" font-weight="700" text-anchor="start" letter-spacing="0.6" opacity="1">链路与代价</text>
+<text x="62" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13" fill="#5aa9ff" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">①</text>
+<text x="82" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">双击 / ⌘+单击</text>
+<text x="185.39999999999998" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13" fill="#5aa9ff" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">②</text>
+<text x="205.39999999999998" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">POST /dsh-ide/lsp</text>
+<text x="377.59999999999997" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13" fill="#5aa9ff" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">③</text>
+<text x="397.59999999999997" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">ctx.lsp.query → php provider</text>
+<text x="664.3999999999999" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13" fill="#5fd39a" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">④</text>
+<text x="684.3999999999999" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">didOpen 全文 → handler</text>
+<text x="882.3999999999999" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13" fill="#5fd39a" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">⑤</text>
+<text x="902.3999999999999" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">symbolAt → resolveTargets</text>
+<text x="1143.3999999999999" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="13" fill="#b18cff" font-weight="700" text-anchor="start" letter-spacing="0" opacity="1">⑥</text>
+<text x="1163.3999999999999" y="982" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">Location / Hover 原路返回</text>
+<text x="62" y="1006" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">一次查询从浏览器到结果返回：宿主只按扩展名选 provider，服务器只解析与目标相关的文件</text>
+<text x="62" y="1032" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5fd39a" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">•</text>
+<text x="78" y="1032" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">冷启动</text>
+<text x="140" y="1032" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">解析全部 .php → buildMaps → 外部闭包 → gzip 落盘</text>
+<text x="1392" y="1032" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="end" letter-spacing="0" opacity="1">3001 文件 ≈ 818 ms · 索引 189 KB gzip</text>
+<text x="62" y="1056" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5fd39a" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">•</text>
+<text x="78" y="1056" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">暖启动</text>
+<text x="140" y="1056" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">gunzip + JSON.parse → buildMaps → 后台核对 mtime</text>
+<text x="1392" y="1056" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="end" letter-spacing="0" opacity="1">≈ 43 ms</text>
+<text x="62" y="1080" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5fd39a" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">•</text>
+<text x="78" y="1080" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">一次查询</text>
+<text x="140" y="1080" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">symbolAt → 接收者推断 → 层级查找 → 候选文件扫描（deadline 5 s）</text>
+<text x="1392" y="1080" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="end" letter-spacing="0" opacity="1">定义 / 悬停 0–2 ms · 引用最坏 0.77 s</text>
+<text x="62" y="1104" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5fd39a" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">•</text>
+<text x="78" y="1104" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">增量</text>
+<text x="140" y="1104" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">didOpen 文本优先；mtime/size 未变复用；首查后 3 s 节流</text>
+<text x="1392" y="1104" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#7488a0" font-weight="400" text-anchor="end" letter-spacing="0" opacity="1">刷新期间查询读旧快照，替换是原子的</text>
+<text x="62" y="1128" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5fd39a" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">•</text>
+<text x="78" y="1128" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">上限</text>
+<text x="140" y="1128" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">maxFileBytes 2 MB · maxResults 2000 · timeout 5 s · AST LRU 64 · externalLimit 6000</text>
+<text x="62" y="1152" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5fd39a" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">•</text>
+<text x="78" y="1152" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" letter-spacing="0" opacity="1">边界</text>
+<text x="140" y="1152" font-family="'PingFang SC','Hiragino Sans GB','Helvetica Neue',Arial,sans-serif" font-size="11.5" fill="#9fb0c0" font-weight="400" text-anchor="start" letter-spacing="0" opacity="1">查询必须在工作区内（宿主拦截 LSP_FILE_OUTSIDE_WORKSPACE）· 索引只写 DSH_HOME · 项目零写入</text>
+</svg>

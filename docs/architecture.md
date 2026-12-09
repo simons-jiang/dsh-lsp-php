@@ -1,5 +1,11 @@
 # 架构
 
+![dsh-lsp-php 架构](diagrams/architecture.svg)
+
+矢量源 [architecture.svg](diagrams/architecture.svg)｜2x 位图 [architecture.png](diagrams/architecture.png)。
+蓝 = DSH 宿主，绿 = 服务器子进程，紫 = 服务器读写的三类外部数据；编号与
+[README 的一次查询流程](../README.md#一次查询的数据流) 对应。
+
 目标只有一句话：**用最小代价回答「这是谁、谁在用、谁实现、长什么样」四个问题**。
 因此没有类型检查器、没有编译、没有后台常驻进程：一个 workspace 一个 stdio 服务器，
 一棵 tree-sitter 语法树，一个 gzip 索引。
