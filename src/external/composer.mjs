@@ -17,6 +17,7 @@
 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { toPosix } from '../paths.mjs'
 import { logInfo, logWarn } from '../log.mjs'
 
 /** 文件存在性读取：不存在返回 undefined，不抛错。 */
@@ -262,22 +263,25 @@ export async function loadComposer(rootPath) {
   const classmapFile = await readOptional(join(composerDir, 'autoload_classmap.php'))
   const filesFile = await readOptional(join(composerDir, 'autoload_files.php'))
 
+  // 这些文件里的路径由 `__DIR__` + 字符串拼接求值；统一用 POSIX 斜杠，
+  // 否则 Windows 上 `dirname()` 按 `/` 切分会算错。
+  const composerDirPosix = toPosix(composerDir)
   if (namespaces !== undefined) {
-    for (const [prefix, dirs] of parseAutoloadFile(namespaces, composerDir)) psr0.set(prefix, dirs)
+    for (const [prefix, dirs] of parseAutoloadFile(namespaces, composerDirPosix)) psr0.set(prefix, dirs)
     loaded = true
   }
   if (psr4File !== undefined) {
-    for (const [prefix, dirs] of parseAutoloadFile(psr4File, composerDir)) psr4.set(prefix, dirs)
+    for (const [prefix, dirs] of parseAutoloadFile(psr4File, composerDirPosix)) psr4.set(prefix, dirs)
     loaded = true
   }
   if (classmapFile !== undefined) {
-    for (const [name, dirs] of parseAutoloadFile(classmapFile, composerDir)) {
+    for (const [name, dirs] of parseAutoloadFile(classmapFile, composerDirPosix)) {
       if (dirs.length > 0) classmap.set(name, dirs[0])
     }
     loaded = true
   }
   if (filesFile !== undefined) {
-    for (const dirs of parseAutoloadFile(filesFile, composerDir).values()) {
+    for (const dirs of parseAutoloadFile(filesFile, composerDirPosix).values()) {
       for (const file of dirs) files.add(file)
     }
     loaded = true

@@ -30,7 +30,7 @@ code action、语义高亮。目标是把「AI 和代码工作区真正需要的
 | 暖启动（同一索引） | 约 43 ms |
 | 索引体积（3001 个文件） | 189 KB gzip / 7.96 MB 原始 JSON |
 | 定义 / 悬停 / 实现 | 0–2 ms |
-| 引用 | 常见 1–30 ms；同名方法出现在 3000 个文件里的最坏情况约 0.77 s |
+| 引用 | 随候选文件数线性增长：示例项目 < 5 ms，3000 个文件同名方法最坏约 0.77 s |
 
 数字来自 `node tools/bench.mjs --files 1000`（合成项目，见 [docs/evaluation.md](docs/evaluation.md)）。
 
