@@ -1,7 +1,8 @@
 # dsh-lsp-php
 
-面向 AI 环境的**只读 PHP 语言服务器**：只实现 DSH `ctx.lsp` 需要的四个操作——
-定义、引用、实现、悬停——用 tree-sitter 建索引，索引全部放在工作区之外。
+面向 AI 环境的**只读 PHP 语言服务器**：实现 DSH `ctx.lsp` 需要的四个语义操作——
+定义、引用、实现、悬停——外加一个文件大纲（`textDocument/documentSymbol`），
+用 tree-sitter 建索引，索引全部放在工作区之外。
 
 它不是 IntelliJ / PhpStorm 的替代品，也不做编译：没有补全、诊断、重命名、格式化、
 code action、语义高亮。目标是把「AI 和代码工作区真正需要的语义导航」做小、做快、做便宜。
@@ -133,7 +134,6 @@ Java/TypeScript 配置时的合并写法、Windows 路径、验证与卸载）�
 | `maxFileBytes` | `2000000` | 单文件超过就跳过 |
 | `maxResults` | `2000` | 引用结果上限 |
 | `timeoutMs` | `5000` | 单次引用/实现查询的时间预算 |
-| `refreshIntervalMs` | `3000` | 两次工作区增量核对之间的最小间隔 |
 | `composer` | `true` | 是否按 Composer autoload 解析 `vendor/` |
 | `externalLimit` | `6000` | 外部类型闭包最多收多少个类 |
 | `maxFiles` | `40000` | 单次索引最多收录多少个文件 |
@@ -147,8 +147,8 @@ Java/TypeScript 配置时的合并写法、Windows 路径、验证与卸载）�
 
 - **索引只存声明事实**：命名空间、use、类型/函数/常量及其成员签名、docblock 摘要、
   文件内出现过的标识符集合（引用查询的候选文件过滤）。不存语法树、不存源码。
-- **增量刷新**：加载缓存后按 mtime/size 核对，未变化的文件直接复用；查询前按
-  `refreshIntervalMs` 节流触发，不阻塞当前查询。
+- **增量刷新**：每次语义查询前同步按 mtime/size 核对，未变化的文件直接复用；有变化
+  才重建查询映射并落盘，查询不会读到旧分支的行号。
 - **Composer 外部类型**：从工作区代码收集被引用的类名 → 用
   `vendor/composer/autoload_classmap.php` / `autoload_psr4.php` / `autoload_namespaces.php`
   定位单个文件 → 只解析命中的文件，并沿父类/接口/Trait 收闭包；
@@ -177,7 +177,7 @@ Java/TypeScript 配置时的合并写法、Windows 路径、验证与卸载）�
 
 - **冷启动**：`initialize` 立即返回 → 后台 `listPhpFiles` → 逐个 `stat`/解析 → `buildMaps` → Composer 外部闭包 → `gzip` 落盘 → `ready`。
 - **暖启动**：`loadIndex` 校验 `manifest.version` + `rootUri` → `gunzip + JSON.parse` → `buildMaps` → `ready`；随后后台按 mtime/size 核对，变化的文件重解析、消失的文件丢弃，结果原子替换并落盘。
-- **增量**：查询前按 `refreshIntervalMs`（默认 3s）节流触发后台刷新；刷新期间查询继续读旧快照，替换是整体换引用，不会看到半成品。
+- **增量**：每次语义查询前 await mtime/size 核对；没有变化只做 stat 扫描，不重建 maps、不写盘；有变化时解析变更并整体替换索引，并发查询共享同一次刷新。
 
 ### 代码结构
 

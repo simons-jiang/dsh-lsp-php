@@ -102,16 +102,18 @@ function referencesOf(record) {
  */
 export async function buildExternal({ rootPath, config, files, previousFiles = [] }) {
   const started = performance.now()
+  const previousByPath = new Map()
+  for (const record of previousFiles) if (record?.path) previousByPath.set(record.path, record)
+  const hadPreviousFiles = previousByPath.size > 0
   if (config.composer !== true || config.externalLimit === 0) {
-    return { externalFiles: [], stats: { externalClasses: 0, externalFiles: 0, buildMs: 0, loaded: false } }
+    return { changed: hadPreviousFiles, externalFiles: [], stats: { externalClasses: 0, externalFiles: 0, buildMs: 0, loaded: false } }
   }
   const composer = await loadComposer(rootPath)
   if (composer.loaded !== true) {
-    return { externalFiles: [], stats: { externalClasses: 0, externalFiles: 0, buildMs: Math.round(performance.now() - started), loaded: false } }
+    return { changed: hadPreviousFiles, externalFiles: [], stats: { externalClasses: 0, externalFiles: 0, buildMs: Math.round(performance.now() - started), loaded: false } }
   }
 
-  const previous = new Map()
-  for (const record of previousFiles) if (record?.path) previous.set(record.path, record)
+  const previous = previousByPath
 
   const workspace = new Set()
   const indexedPaths = new Set()
@@ -220,8 +222,11 @@ export async function buildExternal({ rootPath, config, files, previousFiles = [
   }
 
   const externalFilesList = [...externalFiles.values()].sort((left, right) => left.path.localeCompare(right.path))
+  const changed = externalFilesList.length !== previous.size
+    || externalFilesList.some((record) => previous.get(record.path) !== record)
   logInfo(`external closure: ${externalByFqn.size} classes, ${externalFilesList.length} files in ${msOf(started)}`)
   return {
+    changed,
     externalFiles: externalFilesList,
     stats: {
       externalClasses: externalByFqn.size,

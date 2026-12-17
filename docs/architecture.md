@@ -93,7 +93,7 @@ UTF-16 code unit，和 LSP 的 `character` 完全一致，中文与 emoji 不需
   外部闭包 → 落盘；
 - **暖启动**：`loadIndex` 命中 `manifest.version` + `rootUri` 后立即就绪，再在后台
   按 mtime/size 核对：没变的文件复用记录，变了/新增的解析，消失的丢弃；
-- **查询前刷新**：`refreshIntervalMs` 节流触发后台刷新，不阻塞当前查询；
+- **查询前刷新**：每次语义查询前 await mtime/size 核对；没有变化只做 stat 扫描，有变化才重建映射并落盘；
 - **落盘**：`gzip(JSON)` + 临时文件 + rename，查询映射里的 `record` 反向引用在序列化时剔除。
 
 `buildMaps` 一次遍历产出：

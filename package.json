@@ -1,6 +1,6 @@
 {
   "name": "dsh-lsp-php",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "description": "Read-only PHP language server for DeepSeek Harness: definition, references, implementation and hover, with a compact index kept outside the workspace.",
   "type": "module",
   "bin": {
@@ -8,7 +8,8 @@
   },
   "exports": {
     ".": "./src/main.mjs",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./symbols": "./src/symbols.mjs"
   },
   "files": [
     "bin/",

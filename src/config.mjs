@@ -107,8 +107,6 @@ export function normalizeOptions(raw) {
     maxFiles: positiveInt(options.maxFiles, 40000, 1, 500000),
     /** 一次查询的时间预算（引用/实现都受它约束）。 */
     timeoutMs: positiveInt(options.timeoutMs, 5000, 100, 60000),
-    /** 工作区增量刷新间隔：命中这个间隔才重新 stat 整个工作区。 */
-    refreshIntervalMs: positiveInt(options.refreshIntervalMs, 3000, 0, 600000),
     /** 是否启用 Composer 外部（vendor）解析。 */
     composer: options.composer !== false,
     /** 外部类型闭包最多收录多少个类。 */

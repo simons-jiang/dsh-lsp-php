@@ -58,7 +58,7 @@ async function setup(t) {
   t.after(() => rm(indexRoot, { recursive: true, force: true }))
   await cp(demoRoot, workspace, { recursive: true })
   const rootUri = pathToFileURL(workspace).href
-  const config = normalizeOptions({ indexDir: indexRoot, refreshIntervalMs: 600000 })
+  const config = normalizeOptions({ indexDir: indexRoot })
   const service = createService({
     rootPath: workspace,
     rootUri,
@@ -250,7 +250,7 @@ test('暖启动：复用缓存，不重新解析', async (t) => {
     rootPath: workspace,
     rootUri,
     indexDir: indexDirFor(config, workspace, rootUri),
-    config: normalizeOptions({ indexDir: indexRoot, refreshIntervalMs: 600000 }),
+    config: normalizeOptions({ indexDir: indexRoot }),
     documents: undefined,
   })
   const started = performance.now()

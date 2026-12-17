@@ -22,9 +22,9 @@ import { createService } from './service.mjs'
 import { logError, logInfo } from './log.mjs'
 
 const SERVER_NAME = 'dsh-lsp-php'
-const SERVER_VERSION = '0.0.1'
+const SERVER_VERSION = '0.0.2'
 
-/** 只声明 DSH seam 需要的四个能力；`openClose` 是它做临时打开查询的硬要求。 */
+/** 语义查询四个能力 + 文件大纲；`openClose` 是 seam 做临时打开查询的硬要求。 */
 const CAPABILITIES = {
   positionEncoding: 'utf-16',
   textDocumentSync: {
@@ -35,6 +35,8 @@ const CAPABILITIES = {
   referencesProvider: true,
   implementationProvider: true,
   hoverProvider: true,
+  // 文件大纲：调用方分组「类 → 方法 → 调用点」时用它回答「这一行属于谁」。
+  documentSymbolProvider: true,
 }
 
 const connection = createConnection(ProposedFeatures.all)
@@ -120,6 +122,12 @@ connection.onHover(async (params) => {
   if (state.service === undefined) return null
   await state.ready
   return state.service.hover(params)
+})
+
+connection.onDocumentSymbol(async (params) => {
+  if (state.service === undefined) return null
+  // 大纲只解析一个文件，不依赖工作区索引，所以不等 `state.ready`。
+  return state.service.documentSymbol(params)
 })
 
 documents.listen(connection)

@@ -138,6 +138,8 @@ export async function buildIndex({ rootPath, rootUri, config, previous = {}, onP
   const files = {}
   let parsed = 0
   let reused = 0
+  let added = 0
+  let updated = 0
   let failed = 0
   let skipped = 0
   let totalBytes = 0
@@ -160,6 +162,8 @@ export async function buildIndex({ rootPath, rootUri, config, previous = {}, onP
       const text = await readFile(absolutePath, 'utf8')
       const record = await extractFile(text, filePath)
       parsed += 1
+      if (cached === undefined) added += 1
+      else updated += 1
       return {
         ...record,
         mtimeMs: info.mtimeMs,
@@ -178,12 +182,18 @@ export async function buildIndex({ rootPath, rootUri, config, previous = {}, onP
   if (onProgress !== undefined) onProgress(paths.length, paths.length)
 
   const fileCount = Object.keys(files).length
+  let removed = 0
+  for (const filePath of Object.keys(previous)) {
+    if (files[filePath] === undefined) removed += 1
+  }
+  const changed = added > 0 || updated > 0 || removed > 0
   logInfo(`indexed ${fileCount} PHP files (${parsed} parsed, ${reused} reused, ${failed} failed, ${skipped} skipped, ${Math.round(totalBytes / 1024)} KB) in ${msOf(started)}${truncated ? ', truncated' : ''}`)
 
   return {
     version: 1,
     rootUri,
     files,
-    stats: { fileCount, parsed, reused, failed, skipped, totalBytes, truncated, buildMs: Math.round(performance.now() - started) },
+    changed,
+    stats: { fileCount, parsed, reused, added, updated, removed, failed, skipped, totalBytes, truncated, buildMs: Math.round(performance.now() - started) },
   }
 }

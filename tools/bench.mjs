@@ -142,7 +142,7 @@ const indexRoot = join(tmpdir(), 'dsh-lsp-php-bench-index')
 await rm(indexRoot, { recursive: true, force: true })
 
 const rootUri = pathToFileURL(workspace).href
-const coldConfig = normalizeOptions({ indexDir: indexRoot, refreshIntervalMs: 600000 })
+const coldConfig = normalizeOptions({ indexDir: indexRoot })
 const coldIndexDir = indexDirFor(coldConfig, workspace, rootUri)
 const cold = createService({ rootPath: workspace, rootUri, indexDir: coldIndexDir, config: coldConfig, documents: undefined })
 const coldStarted = performance.now()
@@ -160,7 +160,7 @@ const timings = await timeQueries(cold, workspace, targetFile, '$this->repositor
 const rssAfterQueries = process.memoryUsage().rss
 cold.dispose()
 
-const warmConfig = normalizeOptions({ indexDir: indexRoot, refreshIntervalMs: 600000 })
+const warmConfig = normalizeOptions({ indexDir: indexRoot })
 const warm = createService({ rootPath: workspace, rootUri, indexDir: coldIndexDir, config: warmConfig, documents: undefined })
 const warmStarted = performance.now()
 await warm.warmUp()

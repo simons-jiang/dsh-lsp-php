@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.3
+
+- **切分支或改文件后，查询仍返回旧分支的行号**：原来按 3 秒节流的后台核对不会等待结果，首个查询仍可能读旧索引；现在每次定义、引用、实现和悬停前都 await mtime + size 增量核对，工作区和 Composer 外部源码有变化才重建映射并落盘，没有变化只做 stat 扫描。
+
+## 0.0.2
+
+- **新增文件大纲**：`textDocument/documentSymbol` 返回类/接口/Trait/枚举、方法、函数、
+  属性、常量、枚举 case 的层级符号，位置是 UTF-16。
+- **新增纯函数导出**：`dsh-lsp-php/symbols` 导出 `symbolsOfSource` / `flatSymbolsOfSource` /
+  `documentSymbols` / `flatSymbols` / `prepareSymbols`（`flatSymbolsOfSource` 同时给
+  `selectionLine`，跳转落在名字那一行）。
+- 起因：调用方（`dsh-ide-window`）按「模块 → 包 → 类 → 方法」分组调用链时，LSP 的
+  `findReferences` 只给位置、不给归属；旧实现靠正则猜归属，跨行签名/复杂返回类型会认错。
+
 ## 0.0.1
 
 首个版本：
