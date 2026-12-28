@@ -160,6 +160,76 @@ test('定义：外部类型、静态调用、@var 模板、链式返回值', asy
   assert.match(fn.hover.contents.value, /function money\(int \$cents, string \$currency = 'CNY'\)/)
 })
 
+test('定义：@mixin / @method / @property 文档块', async (t) => {
+  const { service, workspace } = await setup(t)
+  await writeFile(join(workspace, 'src/Domain/MixinQuery.php'), `<?php
+namespace App\\Domain;
+
+trait MixinConditions
+{
+    /** @return $this */
+    public function whereMixin(string $column): self
+    {
+        return $this;
+    }
+}
+
+class MixinQuery
+{
+    use MixinConditions;
+}
+`)
+  await writeFile(join(workspace, 'src/Domain/MixinModel.php'), `<?php
+namespace App\\Domain;
+
+/**
+ * @mixin MixinQuery
+ * @method static MixinQuery virtualQuery(string $name)
+ * @property-read MixinQuery $builder
+ * @property string|null $label
+ */
+class MixinModel
+{
+}
+`)
+  await writeFile(join(workspace, 'src/Domain/MixinUse.php'), `<?php
+namespace App\\Domain;
+
+final class MixinUse
+{
+    public function run(MixinModel $model): void
+    {
+        MixinModel::whereMixin('id')->whereMixin('name');
+        MixinModel::virtualQuery('id');
+        $model->builder;
+        $model->label;
+    }
+}
+`)
+  await service.refreshNow()
+
+  const methodLine = (await at(workspace, 'src/Domain/MixinQuery.php', 'function whereMixin', 1, 0)).line + 1
+  const classLine = (await at(workspace, 'src/Domain/MixinModel.php', 'class MixinModel', 1, 0)).line + 1
+  const first = await query(service, workspace, 'src/Domain/MixinUse.php', await at(workspace, 'src/Domain/MixinUse.php', 'MixinModel::whereMixin', 1, 15))
+  assert.equal(describe(first.definition[0]), `MixinQuery.php:${methodLine}`)
+
+  const chained = await query(service, workspace, 'src/Domain/MixinUse.php', await at(workspace, 'src/Domain/MixinUse.php', '->whereMixin', 1, 5))
+  assert.equal(describe(chained.definition[0]), `MixinQuery.php:${methodLine}`)
+
+  const virtual = await query(service, workspace, 'src/Domain/MixinUse.php', await at(workspace, 'src/Domain/MixinUse.php', 'MixinModel::virtualQuery', 1, 14))
+  assert.equal(describe(virtual.definition[0]), `MixinModel.php:${classLine}`)
+  assert.match(virtual.hover.contents.value, /static function virtualQuery\(string \$name\)/)
+  assert.match(virtual.hover.contents.value, /MixinQuery/)
+
+  const property = await query(service, workspace, 'src/Domain/MixinUse.php', await at(workspace, 'src/Domain/MixinUse.php', '$model->builder', 1, 9))
+  assert.equal(describe(property.definition[0]), `MixinModel.php:${classLine}`)
+  assert.match(property.hover.contents.value, /MixinQuery \$builder/)
+
+  const documentedProperty = await query(service, workspace, 'src/Domain/MixinUse.php', await at(workspace, 'src/Domain/MixinUse.php', '$model->label', 1, 9))
+  assert.equal(describe(documentedProperty.definition[0]), `MixinModel.php:${classLine}`)
+  assert.match(documentedProperty.hover.contents.value, /string\|null \$label/)
+})
+
 test('引用：类/方法/属性/常量/函数，含 use 别名', async (t) => {
   const { service, workspace } = await setup(t)
   await writeFile(join(workspace, 'src/Domain/OrderAlias.php'), `<?php

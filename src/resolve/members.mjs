@@ -5,7 +5,7 @@
  * 同名方法以最先命中的为准；方法名大小写不敏感，属性名与常量名大小写敏感。
  */
 
-import { typeDeclOf } from './types.mjs'
+import { contextOfType, resolveTypeCandidates, typeDeclOf } from './types.mjs'
 
 /** 类型层级（含自己），按查找优先级排列。 */
 export function hierarchyOf(index, type) {
@@ -30,22 +30,67 @@ export function hierarchyOf(index, type) {
   return order
 }
 
+/**
+ * 当前类型声明的 mixin 类型（`@mixin Foo`，按声明文件的 namespace/use 展开）。
+ * 找不到声明时返回空数组；mixin 只增强成员查找，不改变子类型关系。
+ */
+function mixinTypesOf(index, type) {
+  const result = []
+  const context = contextOfType(index, type)
+  for (const raw of type.mixins ?? []) {
+    for (const candidate of resolveTypeCandidates(index, context, raw)) {
+      if (!result.includes(candidate)) result.push(candidate)
+    }
+  }
+  return result
+}
+
 /** 在当前类型层级里找方法；返回 `{ type, member }`。 */
-export function findMethod(index, type, name) {
+export function findMethod(index, type, name, seen = new Set()) {
   if (type === undefined || type === null || type.external === true) return undefined
   const lower = name.toLowerCase()
-  for (const current of hierarchyOf(index, type)) {
+  const key = `method:${String(type.fqn ?? '').toLowerCase()}:${lower}`
+  if (seen.has(key)) return undefined
+  seen.add(key)
+  const hierarchy = hierarchyOf(index, type)
+  for (const current of hierarchy) {
     const member = (current.members ?? []).find((entry) => entry.kind === 'method' && entry.name.toLowerCase() === lower)
+    if (member !== undefined) return { type: current, member }
+  }
+  // `@mixin` 暴露的是被 mixin 类型的真实成员；优先于类上的虚拟 @method 标签。
+  for (const current of hierarchy) {
+    for (const mixin of mixinTypesOf(index, current)) {
+      const found = findMethod(index, mixin, name, seen)
+      if (found !== undefined) return found
+    }
+  }
+  // PHPDoc 的 `@method` 是声明事实的补充（框架魔术方法通常只写在这里）。
+  for (const current of hierarchy) {
+    const member = (current.docMethods ?? []).find((entry) => entry.name.toLowerCase() === lower)
     if (member !== undefined) return { type: current, member }
   }
   return undefined
 }
 
 /** 在当前类型层级里找属性（含构造器提升）。 */
-export function findProperty(index, type, name) {
+export function findProperty(index, type, name, seen = new Set()) {
   if (type === undefined || type === null || type.external === true) return undefined
-  for (const current of hierarchyOf(index, type)) {
+  const key = `property:${String(type.fqn ?? '').toLowerCase()}:${name}`
+  if (seen.has(key)) return undefined
+  seen.add(key)
+  const hierarchy = hierarchyOf(index, type)
+  for (const current of hierarchy) {
     const member = (current.members ?? []).find((entry) => entry.kind === 'property' && entry.name === name)
+    if (member !== undefined) return { type: current, member }
+  }
+  for (const current of hierarchy) {
+    for (const mixin of mixinTypesOf(index, current)) {
+      const found = findProperty(index, mixin, name, seen)
+      if (found !== undefined) return found
+    }
+  }
+  for (const current of hierarchy) {
+    const member = (current.docProperties ?? []).find((entry) => entry.name === name)
     if (member !== undefined) return { type: current, member }
   }
   return undefined
@@ -134,5 +179,4 @@ export function traitUsers(index, traitFqn) {
     .map((fqn) => typeDeclOf(index, fqn))
     .filter((type) => type !== undefined)
 }
-
 

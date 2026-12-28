@@ -81,9 +81,17 @@ function referencesOf(record) {
   }
   for (const type of record.classes ?? []) {
     for (const text of [...(type.extends ?? []), ...(type.implements ?? []), ...(type.traits ?? [])]) resolved.push(text)
+    for (const text of type.mixins ?? []) raw.push(text)
     for (const member of type.members ?? []) {
       raw.push(member.type, member.returnType, member.docTypes?.var, member.docTypes?.return)
       for (const parameter of member.params ?? []) raw.push(parameter.type, parameter.docType)
+    }
+    for (const member of type.docMethods ?? []) {
+      raw.push(member.docTypes?.return)
+      for (const parameter of member.params ?? []) raw.push(parameter.type, parameter.docType)
+    }
+    for (const member of type.docProperties ?? []) {
+      raw.push(member.type, member.docTypes?.var)
     }
   }
   for (const fn of record.functions ?? []) {

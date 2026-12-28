@@ -13,7 +13,7 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 import { logWarn } from '../log.mjs'
 
 /** 索引格式版本；结构变更时 +1。 */
-export const INDEX_VERSION = 1
+export const INDEX_VERSION = 2
 
 const INDEX_FILE = 'index.json.gz'
 const MANIFEST_FILE = 'manifest.json'

@@ -117,6 +117,38 @@ test('extractFile：类、继承、接口、Trait、成员与 docblock', async (
   assert.equal(constant.type, 'string')
 })
 
+test('extractFile：类 docblock 的 @mixin / @method / @property 标签', async () => {
+  await ensureParser()
+  const record = await extractFile(`<?php
+namespace App\\Models;
+
+use Vendor\\Query;
+
+/**
+ * @mixin Query
+ * @method static Query whereDynamic(string $column, mixed $value = null)
+ * @method ($value is true ? Query : static) asArray($value = true) Sets array mode
+ * @property-read Query $builder
+ * @property string|null $label
+ */
+class Model {}
+`, 'src/Model.php')
+  const model = record.classes.find((type) => type.name === 'Model')
+  assert.ok(model)
+  assert.deepEqual(model.mixins, ['Query'])
+  assert.deepEqual(model.docMethods.map((member) => member.name), ['whereDynamic', 'asArray'])
+  assert.equal(model.docMethods[0].modifiers[0], 'static')
+  assert.equal(model.docMethods[0].docTypes.return, 'Query')
+  assert.equal(model.docMethods[0].params[0].name, 'column')
+  assert.equal(model.docMethods[0].params[0].type, 'string')
+  assert.equal(model.docMethods[1].docTypes.return, '($value is true ? Query : static)')
+  assert.equal(model.docMethods[1].doc, 'Sets array mode')
+  assert.deepEqual(
+    model.docProperties.map((member) => [member.name, member.type]),
+    [['builder', 'Query'], ['label', 'string|null']],
+  )
+})
+
 test('extractFile：接口、Trait、枚举（含枚举常量与方法）', async () => {
   const record = await extractFile(SAMPLE, 'src/Order.php')
   const hasItems = record.classes.find((type) => type.name === 'HasItems')

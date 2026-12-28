@@ -161,6 +161,179 @@ function docTypesOf(text) {
   return { params, return: returnType, var: varType }
 }
 
+/** 按顶层逗号切分 docblock 里的参数列表（忽略泛型/数组/默认值里的逗号）。 */
+function splitDocParameters(text) {
+  const parts = []
+  let current = ''
+  let depth = 0
+  let quote = ''
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index]
+    if (quote !== '') {
+      current += character
+      if (character === '\\' && index + 1 < text.length) {
+        current += text[index + 1]
+        index += 1
+      } else if (character === quote) {
+        quote = ''
+      }
+      continue
+    }
+    if (character === '"' || character === "'") {
+      quote = character
+      current += character
+      continue
+    }
+    if ('<[({'.includes(character)) depth += 1
+    else if ('>])}'.includes(character)) depth = Math.max(0, depth - 1)
+    if (character === ',' && depth === 0) {
+      if (current.trim() !== '') parts.push(current.trim())
+      current = ''
+      continue
+    }
+    current += character
+  }
+  if (current.trim() !== '') parts.push(current.trim())
+  return parts
+}
+
+/** `@method` 参数文本 → 轻量参数记录（只为悬停/返回类型服务，不参与语法推断）。 */
+function docParametersOf(text) {
+  const params = []
+  for (const part of splitDocParameters(text)) {
+    const match = /\$(\w+)/.exec(part)
+    if (match === null) continue
+    const name = match[1]
+    const prefix = part.slice(0, match.index)
+    const suffix = part.slice(match.index + match[0].length)
+    const variadic = /\.\.\.\s*$/.test(prefix)
+    const byRef = /&\s*$/.test(prefix.replace(/\.\.\.\s*$/, ''))
+    const type = prefix.replace(/(?:&|\.\.\.)\s*$/, '').replace(/&\s*$/, '').trim()
+    const equals = suffix.indexOf('=')
+    const defaultText = equals === -1 ? '' : suffix.slice(equals + 1).trim().slice(0, 80)
+    params.push({
+      name,
+      type,
+      docType: type,
+      variadic,
+      byRef,
+      promoted: false,
+      defaultText,
+    })
+  }
+  return params
+}
+
+/** 找到与 `(` 配对的 `)`，跳过字符串与嵌套括号。 */
+function closingParenthesis(text, open) {
+  let depth = 0
+  let quote = ''
+  for (let index = open; index < text.length; index += 1) {
+    const character = text[index]
+    if (quote !== '') {
+      if (character === '\\') index += 1
+      else if (character === quote) quote = ''
+      continue
+    }
+    if (character === '"' || character === "'") {
+      quote = character
+      continue
+    }
+    if (character === '(') depth += 1
+    else if (character === ')') {
+      depth -= 1
+      if (depth === 0) return index
+    }
+  }
+  return -1
+}
+
+/**
+ * 解析 `@method [static] [ReturnType] name(params) [description]`。
+ *
+ * 不做完整 PHPDoc 类型语法解析：只提取方法名、可显示的返回类型、参数与说明。
+ * 条件返回类型（`@method (T is X ? A : B) f()`）里的括号会被跳过，仍能找到 f。
+ */
+function docMethodOf(line) {
+  let rest = line.replace(/^@method\s+/i, '').trim()
+  if (rest === '') return undefined
+  const modifiers = []
+  if (/^static\s+/i.test(rest)) {
+    modifiers.push('static')
+    rest = rest.replace(/^static\s+/i, '')
+  }
+  const pattern = /([A-Za-z_][A-Za-z0-9_]*)\s*\(/g
+  let match
+  while ((match = pattern.exec(rest)) !== null) {
+    const open = rest.indexOf('(', match.index + match[0].length - 1)
+    const close = closingParenthesis(rest, open)
+    if (close === -1) continue
+    const tail = rest.slice(close + 1).trim()
+    // `callable(string): void f()` 的 `callable(` 不是方法名。
+    if (tail.startsWith(':')) continue
+    const name = match[1]
+    const returnType = rest.slice(0, match.index).trim()
+    const params = docParametersOf(rest.slice(open + 1, close))
+    return {
+      kind: 'method',
+      name,
+      params,
+      doc: tail,
+      docTypes: { params: {}, return: returnType, var: '' },
+      modifiers,
+      returnType: '',
+      abstract: true,
+      virtual: true,
+    }
+  }
+  return undefined
+}
+
+/** 解析 `@property[-read|-write] [Type] $name [description]`。 */
+function docPropertyOf(line) {
+  const match = /^@property(?:-(?:read|write))?\s+(.+)$/i.exec(line)
+  if (match === null) return undefined
+  const body = match[1]
+  const variable = /\$(\w+)/.exec(body)
+  if (variable === null) return undefined
+  const type = body.slice(0, variable.index).trim()
+  return {
+    kind: 'property',
+    name: variable[1],
+    type,
+    doc: body.slice(variable.index + variable[0].length).trim(),
+    docTypes: { params: {}, return: '', var: type },
+    modifiers: [],
+    promoted: false,
+    virtual: true,
+  }
+}
+
+/** 类 docblock 里的 `@mixin` / `@method` / `@property*` 标签。 */
+function classDocTagsOf(text) {
+  const mixins = []
+  const docMethods = []
+  const docProperties = []
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.trim()
+    if (line.startsWith('@mixin')) {
+      const match = /^@mixin\s+(\S+)/i.exec(line)
+      if (match !== null && !mixins.includes(match[1])) mixins.push(match[1])
+      continue
+    }
+    if (line.startsWith('@method')) {
+      const member = docMethodOf(line)
+      if (member !== undefined) docMethods.push(member)
+      continue
+    }
+    if (/^@property(?:-(?:read|write))?\s/i.test(line)) {
+      const member = docPropertyOf(line)
+      if (member !== undefined) docProperties.push(member)
+    }
+  }
+  return { mixins, docMethods, docProperties }
+}
+
 /** docblock → `{ doc, docTypes }`。 */
 function docInfoOf(node, lines) {
   const doc = docblockOf(node, lines)
@@ -468,12 +641,27 @@ function collectClasses(root, fileNamespace, classUses, lines) {
       extends: [],
       implements: [],
       traits: [],
+      mixins: [],
+      docMethods: [],
+      docProperties: [],
       members: [],
       enumBackingType: '',
     }
     const info = docInfoOf(node, lines)
     type.doc = info.doc
     type.docTypes = info.docTypes
+    const tags = classDocTagsOf(info.doc)
+    type.mixins = tags.mixins
+    type.docMethods = tags.docMethods.map(member => ({
+      ...member,
+      nameRange: type.nameRange,
+      range: type.range,
+    }))
+    type.docProperties = tags.docProperties.map(member => ({
+      ...member,
+      nameRange: type.nameRange,
+      range: type.range,
+    }))
     const base = childOfType(node, 'base_clause')
     if (base !== undefined) {
       for (const child of base.namedChildren) {
