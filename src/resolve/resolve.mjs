@@ -14,6 +14,7 @@ import {
   findMethod,
   findProperty,
   overridingMethods,
+  resolveMethod,
   traitUsers,
 } from './members.mjs'
 import { inferExpressionType, localDeclarationAt, receiverTypes } from './scope.mjs'
@@ -196,12 +197,12 @@ export function resolveTargets(index, context, symbol, position) {
       if (symbol.scope !== undefined) {
         const scope = resolveStaticScopeType(index, context, symbol.scope)
         if (scope !== undefined) {
-          const found = findMethod(index, scope.type, symbol.name)
+          const found = resolveMethod(index, scope.type, symbol.name, { staticCall: true })
           if (found !== undefined) results.push({ kind: 'member', ...found })
         }
       } else {
         for (const receiver of receiverTypes(index, context, symbol.receiver, position)) {
-          const found = findMethod(index, receiver, symbol.name)
+          const found = resolveMethod(index, receiver, symbol.name)
           if (found !== undefined) results.push({ kind: 'member', ...found })
           if (results.length > 0) break
         }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { cp, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -228,6 +228,234 @@ final class MixinUse
   const documentedProperty = await query(service, workspace, 'src/Domain/MixinUse.php', await at(workspace, 'src/Domain/MixinUse.php', '$model->label', 1, 9))
   assert.equal(describe(documentedProperty.definition[0]), `MixinModel.php:${classLine}`)
   assert.match(documentedProperty.hover.contents.value, /string\|null \$label/)
+})
+
+test('定义：ThinkPHP 风格的 __call / __callStatic 链式转发', async (t) => {
+  const { service, workspace } = await setup(t)
+  await mkdir(join(workspace, 'src/Framework'), { recursive: true })
+  await writeFile(join(workspace, 'src/Framework/ThinkQuery.php'), `<?php
+namespace App\\Framework;
+
+trait ThinkWhereQuery
+{
+    /** @return $this */
+    public function where($field, $op = null, $condition = null)
+    {
+        return $this;
+    }
+
+    /** @return $this */
+    public function whereExists($condition)
+    {
+        return $this;
+    }
+
+    /** @return $this */
+    public function whereNotExists($condition)
+    {
+        return $this;
+    }
+}
+
+class ThinkBaseQuery
+{
+    use ThinkWhereQuery;
+}
+`)
+  await writeFile(join(workspace, 'src/Framework/ThinkModel.php'), `<?php
+namespace App\\Framework;
+
+trait ThinkDbConnect
+{
+    public static function __callStatic($method, $args)
+    {
+        $model = new static();
+        $db = $model->db();
+        return call_user_func_array([$db, $method], $args);
+    }
+
+    public function __call($method, $args)
+    {
+        return call_user_func_array([$this->db(), $method], $args);
+    }
+
+    public function db(): ThinkBaseQuery
+    {
+        return new ThinkBaseQuery();
+    }
+}
+
+abstract class ThinkModel
+{
+    use ThinkDbConnect;
+}
+`)
+  await writeFile(join(workspace, 'src/Domain/ThinkCustomerModel.php'), `<?php
+namespace App\\Domain;
+
+use App\\Framework\\ThinkModel;
+
+class ThinkCustomerModel extends ThinkModel
+{
+}
+`)
+  await writeFile(join(workspace, 'src/Domain/ThinkUse.php'), `<?php
+namespace App\\Domain;
+
+final class ThinkUse
+{
+    public function run(): void
+    {
+        ThinkCustomerModel::where('reception', '投流')
+            ->whereExists(function ($query): void {
+                $query->whereRaw('x = 1');
+            })
+            ->whereNotExists(function ($query): void {
+                $query->whereRaw('y = 1');
+            });
+    }
+}
+`)
+  await service.refreshNow()
+
+  const whereLine = (await at(workspace, 'src/Framework/ThinkQuery.php', 'function where(', 1, 0)).line + 1
+  const existsLine = (await at(workspace, 'src/Framework/ThinkQuery.php', 'function whereExists', 1, 0)).line + 1
+  const notExistsLine = (await at(workspace, 'src/Framework/ThinkQuery.php', 'function whereNotExists', 1, 0)).line + 1
+  const whereCall = await query(service, workspace, 'src/Domain/ThinkUse.php', await at(workspace, 'src/Domain/ThinkUse.php', 'ThinkCustomerModel::where', 1, 21))
+  assert.equal(describe(whereCall.definition[0]), `ThinkQuery.php:${whereLine}`)
+  const existsCall = await query(service, workspace, 'src/Domain/ThinkUse.php', await at(workspace, 'src/Domain/ThinkUse.php', '->whereExists', 1, 4))
+  assert.equal(describe(existsCall.definition[0]), `ThinkQuery.php:${existsLine}`)
+  const notExistsCall = await query(service, workspace, 'src/Domain/ThinkUse.php', await at(workspace, 'src/Domain/ThinkUse.php', '->whereNotExists', 1, 4))
+  assert.equal(describe(notExistsCall.definition[0]), `ThinkQuery.php:${notExistsLine}`)
+})
+
+test('定义：Laravel 风格魔术转发与 Yii 风格 find() 链', async (t) => {
+  const { service, workspace } = await setup(t)
+  await mkdir(join(workspace, 'src/Framework'), { recursive: true })
+  await writeFile(join(workspace, 'src/Framework/LaravelFramework.php'), `<?php
+namespace App\\Framework;
+
+class LaravelQuery
+{
+    /** @return $this */
+    public function where($column, $value = null)
+    {
+        return $this;
+    }
+
+    /** @return $this */
+    public function whereExists($callback)
+    {
+        return $this;
+    }
+}
+
+class LaravelEloquentBuilder
+{
+    /** @var LaravelQuery */
+    protected $query;
+
+    public function __call($method, $parameters)
+    {
+        return $this->forwardCallTo($this->query, $method, $parameters);
+    }
+
+    protected function forwardCallTo($object, $method, $parameters)
+    {
+        return $object->{$method}(...$parameters);
+    }
+}
+
+class LaravelModel
+{
+    public function __call($method, $parameters)
+    {
+        return $this->forwardCallTo($this->newQuery(), $method, $parameters);
+    }
+
+    public static function __callStatic($method, $parameters)
+    {
+        return (new static)->$method(...$parameters);
+    }
+
+    protected function forwardCallTo($object, $method, $parameters)
+    {
+        return $object->{$method}(...$parameters);
+    }
+
+    public function newQuery(): LaravelEloquentBuilder
+    {
+        return new LaravelEloquentBuilder();
+    }
+}
+
+class LaravelCustomer extends LaravelModel
+{
+}
+`)
+  await writeFile(join(workspace, 'src/Framework/YiiFramework.php'), `<?php
+namespace App\\Framework;
+
+/**
+ * @method static YiiQuery whereDynamic(string $column)
+ */
+class YiiActiveRecord
+{
+    /** @return YiiQuery */
+    public static function find()
+    {
+        return new YiiQuery();
+    }
+}
+
+class YiiQuery
+{
+    /** @return $this */
+    public function where($condition)
+    {
+        return $this;
+    }
+}
+
+class YiiCustomer extends YiiActiveRecord
+{
+}
+`)
+  await writeFile(join(workspace, 'src/Domain/FrameworkUse.php'), `<?php
+namespace App\\Domain;
+
+use App\\Framework\\LaravelCustomer;
+use App\\Framework\\YiiCustomer;
+
+final class FrameworkUse
+{
+    public function run(): void
+    {
+        LaravelCustomer::where('id', 1)->whereExists(function ($query): void {});
+        YiiCustomer::find()->where(['id' => 1]);
+        YiiCustomer::whereDynamic('name');
+    }
+}
+`)
+  await service.refreshNow()
+
+  const laravelWhereLine = (await at(workspace, 'src/Framework/LaravelFramework.php', 'function where(', 1, 0)).line + 1
+  const laravelExistsLine = (await at(workspace, 'src/Framework/LaravelFramework.php', 'function whereExists', 1, 0)).line + 1
+  const yiiWhereLine = (await at(workspace, 'src/Framework/YiiFramework.php', 'function where(', 1, 0)).line + 1
+  const yiiClassLine = (await at(workspace, 'src/Framework/YiiFramework.php', 'class YiiActiveRecord', 1, 0)).line + 1
+
+  const laravelWhere = await query(service, workspace, 'src/Domain/FrameworkUse.php', await at(workspace, 'src/Domain/FrameworkUse.php', 'LaravelCustomer::where', 1, 18))
+  assert.equal(describe(laravelWhere.definition[0]), `LaravelFramework.php:${laravelWhereLine}`)
+  const laravelExists = await query(service, workspace, 'src/Domain/FrameworkUse.php', await at(workspace, 'src/Domain/FrameworkUse.php', '->whereExists', 1, 4))
+  assert.equal(describe(laravelExists.definition[0]), `LaravelFramework.php:${laravelExistsLine}`)
+
+  const yiiFind = await query(service, workspace, 'src/Domain/FrameworkUse.php', await at(workspace, 'src/Domain/FrameworkUse.php', 'YiiCustomer::find', 1, 14))
+  assert.equal(describe(yiiFind.definition[0]), `YiiFramework.php:${(await at(workspace, 'src/Framework/YiiFramework.php', 'function find', 1, 0)).line + 1}`)
+  const yiiWhere = await query(service, workspace, 'src/Domain/FrameworkUse.php', await at(workspace, 'src/Domain/FrameworkUse.php', '->where(', 1, 4))
+  assert.equal(describe(yiiWhere.definition[0]), `YiiFramework.php:${yiiWhereLine}`)
+  const yiiDoc = await query(service, workspace, 'src/Domain/FrameworkUse.php', await at(workspace, 'src/Domain/FrameworkUse.php', 'YiiCustomer::whereDynamic', 1, 15))
+  assert.equal(describe(yiiDoc.definition[0]), `YiiFramework.php:${yiiClassLine}`)
+  assert.match(yiiDoc.hover.contents.value, /static function whereDynamic\(string \$column\): YiiQuery/)
 })
 
 test('引用：类/方法/属性/常量/函数，含 use 别名', async (t) => {

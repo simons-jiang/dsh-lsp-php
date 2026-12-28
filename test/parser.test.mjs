@@ -149,6 +149,50 @@ class Model {}
   )
 })
 
+test('extractFile：__call / __callStatic 的静态可确定转发', async () => {
+  await ensureParser()
+  const record = await extractFile(`<?php
+namespace App;
+
+class ThinkModel
+{
+    public static function __callStatic($method, $args)
+    {
+        $model = new static();
+        $db = $model->db();
+        return call_user_func_array([$db, $method], $args);
+    }
+
+    public function __call($method, $args)
+    {
+        return $this->forwardCallTo($this->newQuery(), $method, $args);
+    }
+}
+
+class DirectForwarder
+{
+    public function __call($method, $args)
+    {
+        return $this->query->$method(...$args);
+    }
+}
+`, 'src/Model.php')
+  const model = record.classes.find((type) => type.name === 'ThinkModel')
+  const magicStatic = model.members.find((member) => member.name === '__callStatic')
+  assert.deepEqual(magicStatic.forward, {
+    target: { kind: 'method', receiver: { kind: 'this' }, name: 'db' },
+  })
+  const magic = model.members.find((member) => member.name === '__call')
+  assert.deepEqual(magic.forward, {
+    target: { kind: 'method', receiver: { kind: 'this' }, name: 'newQuery' },
+  })
+  const direct = record.classes.find((type) => type.name === 'DirectForwarder')
+  const directMagic = direct.members.find((member) => member.name === '__call')
+  assert.deepEqual(directMagic.forward, {
+    target: { kind: 'property', receiver: { kind: 'this' }, name: 'query' },
+  })
+})
+
 test('extractFile：接口、Trait、枚举（含枚举常量与方法）', async () => {
   const record = await extractFile(SAMPLE, 'src/Order.php')
   const hasItems = record.classes.find((type) => type.name === 'HasItems')
