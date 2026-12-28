@@ -190,7 +190,7 @@ export async function buildIndex({ rootPath, rootUri, config, previous = {}, onP
   logInfo(`indexed ${fileCount} PHP files (${parsed} parsed, ${reused} reused, ${failed} failed, ${skipped} skipped, ${Math.round(totalBytes / 1024)} KB) in ${msOf(started)}${truncated ? ', truncated' : ''}`)
 
   return {
-    version: 1,
+    version: 2,
     rootUri,
     files,
     changed,

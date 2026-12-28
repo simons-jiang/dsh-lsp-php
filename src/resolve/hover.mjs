@@ -37,7 +37,8 @@ function methodSignature(member, owner) {
   const mods = (member.modifiers ?? []).join(' ')
   const prefix = mods === '' ? '' : `${mods} `
   const params = (member.params ?? []).map(parameterText).join(', ')
-  const returned = member.returnType === '' ? '' : `: ${member.returnType}`
+  const returnType = member.returnType === '' ? String(member.docTypes?.return ?? '') : member.returnType
+  const returned = returnType === '' ? '' : `: ${returnType}`
   const body = member.abstract === true ? ';' : ''
   return `${prefix}function ${member.name}(${params})${returned}${body}`.replace(/\s+$/, '')
 }
@@ -191,5 +192,4 @@ export function hoverAt(index, context, symbol, position) {
     },
   }
 }
-
 

@@ -8,8 +8,9 @@
  */
 
 import { contextOfType, elementTypeOf, resolveTypeCandidates, simpleTypeName } from './types.mjs'
-import { findMethod, findProperty } from './members.mjs'
+import { findProperty, resolveMethod } from './members.mjs'
 import { resolveFunction, resolveStaticScopeType } from './names.mjs'
+import { absoluteTypeRef, propertyTypeOf, returnTypeOf, typeRef } from './member-type.mjs'
 
 /** 赋值类节点。 */
 const ASSIGNMENT_TYPES = new Set(['assignment_expression', 'augmented_assignment_expression', 'reference_assignment_expression'])
@@ -133,63 +134,6 @@ export function localDeclarationAt(context, node, name, position) {
     scope = functionScopeOf(scope)
   }
   return undefined
-}
-
-/** 类型文本 + 解析它的上下文。 */
-function typeRef(text, context) {
-  const cleaned = String(text ?? '').trim()
-  if (cleaned === '' || cleaned.toLowerCase() === 'mixed') return undefined
-  return { text: cleaned, context }
-}
-
-/** 已解析好的 FQN → 类型引用（加前导反斜杠，避免被当成命名空间相对名再展开一次）。 */
-function absoluteTypeRef(fqn, context) {
-  const cleaned = String(fqn ?? '').trim()
-  if (cleaned === '') return undefined
-  return { text: `\\${cleaned.replace(/^\\+/, '')}`, context }
-}
-
-/** 原生返回类型是不是「容器」，此时 docblock 里的元素类型更具体。 */
-function isContainerType(text) {
-  return ['array', 'iterable', 'list', 'traversable'].includes(String(text).trim().toLowerCase())
-}
-
-/** 成员声明 → 返回类型引用。 */
-function returnTypeOf(index, entry) {
-  if (entry === undefined) return undefined
-  const member = entry.member
-  const owner = entry.type
-  const context = contextOfType(index, owner)
-  const native = String(member.returnType ?? '').trim()
-  const documented = String(member.docTypes?.return ?? '').trim()
-  const lowerNative = native.toLowerCase()
-  if (lowerNative === 'static' || lowerNative === 'self' || lowerNative === '$this') return absoluteTypeRef(owner.fqn, context)
-  if (lowerNative === 'parent') return absoluteTypeRef(owner.extends?.[0] ?? '', context)
-  // `array` + `@return Order[]`：元素类型在 docblock 里，优先用它。
-  if (documented !== '' && (native === '' || isContainerType(native))) {
-    const lower = documented.toLowerCase()
-    if (lower === 'static' || lower === '$this' || lower === 'self') return absoluteTypeRef(owner.fqn, context)
-    return typeRef(documented, context)
-  }
-  if (native !== '') return typeRef(native, context)
-  if (documented !== '') return typeRef(documented, context)
-  return undefined
-}
-
-/** 属性声明 → 类型引用。 */
-function propertyTypeOf(index, entry) {
-  if (entry === undefined) return undefined
-  const member = entry.member
-  const context = contextOfType(index, entry.type)
-  const native = String(member.type ?? '').trim()
-  const documented = String(member.docTypes?.var ?? '').trim()
-  if (documented !== '' && (native === '' || isContainerType(native))) return typeRef(documented, context)
-  if (native !== '') {
-    const lower = native.toLowerCase()
-    if (lower === 'static' || lower === 'self') return absoluteTypeRef(entry.type.fqn, context)
-    return typeRef(native, context)
-  }
-  return documented === '' ? undefined : typeRef(documented, context)
 }
 
 /** 集合表达式 → 元素类型引用。 */
@@ -329,7 +273,7 @@ export function inferExpressionType(index, context, expression, position, depth 
     if (receiver === undefined) return undefined
     const name = fieldOf(node, 'name')?.text ?? ''
     for (const type of resolveTypeCandidates(index, receiver.context, receiver.text)) {
-      const method = findMethod(index, type, name)
+      const method = resolveMethod(index, type, name)
       const returned = returnTypeOf(index, method)
       if (returned !== undefined) return returned
     }
@@ -339,7 +283,7 @@ export function inferExpressionType(index, context, expression, position, depth 
     const scope = resolveStaticScopeType(index, context, fieldOf(node, 'scope'))
     if (scope === undefined) return undefined
     const name = fieldOf(node, 'name')?.text ?? ''
-    const method = findMethod(index, scope.type, name)
+    const method = resolveMethod(index, scope.type, name, { staticCall: true })
     return returnTypeOf(index, method)
   }
   if (node.type === 'scoped_property_access_expression') {

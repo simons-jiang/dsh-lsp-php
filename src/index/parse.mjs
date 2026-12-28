@@ -161,11 +161,341 @@ function docTypesOf(text) {
   return { params, return: returnType, var: varType }
 }
 
+/** 按顶层逗号切分 docblock 里的参数列表（忽略泛型/数组/默认值里的逗号）。 */
+function splitDocParameters(text) {
+  const parts = []
+  let current = ''
+  let depth = 0
+  let quote = ''
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index]
+    if (quote !== '') {
+      current += character
+      if (character === '\\' && index + 1 < text.length) {
+        current += text[index + 1]
+        index += 1
+      } else if (character === quote) {
+        quote = ''
+      }
+      continue
+    }
+    if (character === '"' || character === "'") {
+      quote = character
+      current += character
+      continue
+    }
+    if ('<[({'.includes(character)) depth += 1
+    else if ('>])}'.includes(character)) depth = Math.max(0, depth - 1)
+    if (character === ',' && depth === 0) {
+      if (current.trim() !== '') parts.push(current.trim())
+      current = ''
+      continue
+    }
+    current += character
+  }
+  if (current.trim() !== '') parts.push(current.trim())
+  return parts
+}
+
+/** `@method` 参数文本 → 轻量参数记录（只为悬停/返回类型服务，不参与语法推断）。 */
+function docParametersOf(text) {
+  const params = []
+  for (const part of splitDocParameters(text)) {
+    const match = /\$(\w+)/.exec(part)
+    if (match === null) continue
+    const name = match[1]
+    const prefix = part.slice(0, match.index)
+    const suffix = part.slice(match.index + match[0].length)
+    const variadic = /\.\.\.\s*$/.test(prefix)
+    const byRef = /&\s*$/.test(prefix.replace(/\.\.\.\s*$/, ''))
+    const type = prefix.replace(/(?:&|\.\.\.)\s*$/, '').replace(/&\s*$/, '').trim()
+    const equals = suffix.indexOf('=')
+    const defaultText = equals === -1 ? '' : suffix.slice(equals + 1).trim().slice(0, 80)
+    params.push({
+      name,
+      type,
+      docType: type,
+      variadic,
+      byRef,
+      promoted: false,
+      defaultText,
+    })
+  }
+  return params
+}
+
+/** 找到与 `(` 配对的 `)`，跳过字符串与嵌套括号。 */
+function closingParenthesis(text, open) {
+  let depth = 0
+  let quote = ''
+  for (let index = open; index < text.length; index += 1) {
+    const character = text[index]
+    if (quote !== '') {
+      if (character === '\\') index += 1
+      else if (character === quote) quote = ''
+      continue
+    }
+    if (character === '"' || character === "'") {
+      quote = character
+      continue
+    }
+    if (character === '(') depth += 1
+    else if (character === ')') {
+      depth -= 1
+      if (depth === 0) return index
+    }
+  }
+  return -1
+}
+
+/**
+ * 解析 `@method [static] [ReturnType] name(params) [description]`。
+ *
+ * 不做完整 PHPDoc 类型语法解析：只提取方法名、可显示的返回类型、参数与说明。
+ * 条件返回类型（`@method (T is X ? A : B) f()`）里的括号会被跳过，仍能找到 f。
+ */
+function docMethodOf(line) {
+  let rest = line.replace(/^@method\s+/i, '').trim()
+  if (rest === '') return undefined
+  const modifiers = []
+  if (/^static\s+/i.test(rest)) {
+    modifiers.push('static')
+    rest = rest.replace(/^static\s+/i, '')
+  }
+  const pattern = /([A-Za-z_][A-Za-z0-9_]*)\s*\(/g
+  let match
+  while ((match = pattern.exec(rest)) !== null) {
+    const open = rest.indexOf('(', match.index + match[0].length - 1)
+    const close = closingParenthesis(rest, open)
+    if (close === -1) continue
+    const tail = rest.slice(close + 1).trim()
+    // `callable(string): void f()` 的 `callable(` 不是方法名。
+    if (tail.startsWith(':')) continue
+    const name = match[1]
+    const returnType = rest.slice(0, match.index).trim()
+    const params = docParametersOf(rest.slice(open + 1, close))
+    return {
+      kind: 'method',
+      name,
+      params,
+      doc: tail,
+      docTypes: { params: {}, return: returnType, var: '' },
+      modifiers,
+      returnType: '',
+      abstract: true,
+      virtual: true,
+    }
+  }
+  return undefined
+}
+
+/** 解析 `@property[-read|-write] [Type] $name [description]`。 */
+function docPropertyOf(line) {
+  const match = /^@property(?:-(?:read|write))?\s+(.+)$/i.exec(line)
+  if (match === null) return undefined
+  const body = match[1]
+  const variable = /\$(\w+)/.exec(body)
+  if (variable === null) return undefined
+  const type = body.slice(0, variable.index).trim()
+  return {
+    kind: 'property',
+    name: variable[1],
+    type,
+    doc: body.slice(variable.index + variable[0].length).trim(),
+    docTypes: { params: {}, return: '', var: type },
+    modifiers: [],
+    promoted: false,
+    virtual: true,
+  }
+}
+
+/** 类 docblock 里的 `@mixin` / `@method` / `@property*` 标签。 */
+function classDocTagsOf(text) {
+  const mixins = []
+  const docMethods = []
+  const docProperties = []
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.trim()
+    if (line.startsWith('@mixin')) {
+      const match = /^@mixin\s+(\S+)/i.exec(line)
+      if (match !== null && !mixins.includes(match[1])) mixins.push(match[1])
+      continue
+    }
+    if (line.startsWith('@method')) {
+      const member = docMethodOf(line)
+      if (member !== undefined) docMethods.push(member)
+      continue
+    }
+    if (/^@property(?:-(?:read|write))?\s/i.test(line)) {
+      const member = docPropertyOf(line)
+      if (member !== undefined) docProperties.push(member)
+    }
+  }
+  return { mixins, docMethods, docProperties }
+}
+
 /** docblock → `{ doc, docTypes }`。 */
 function docInfoOf(node, lines) {
   const doc = docblockOf(node, lines)
   if (doc === '') return { doc: '', docTypes: { params: {}, return: '', var: '' } }
   return { doc: doc.length > MAX_DOC_CHARS ? doc.slice(0, MAX_DOC_CHARS) : doc, docTypes: docTypesOf(doc) }
+}
+
+/** 去掉外层括号表达式。 */
+function unwrapExpression(node) {
+  let current = node
+  while (current !== undefined && current !== null && current.type === 'parenthesized_expression') {
+    current = current.namedChildren[0]
+  }
+  return current
+}
+
+/** 调用参数 → 实际表达式节点。 */
+function callArgumentsOf(callNode) {
+  const argumentsNode = field(callNode, 'arguments')
+  if (argumentsNode === undefined) return []
+  const result = []
+  for (const argument of argumentsNode.namedChildren) {
+    if (argument.type !== 'argument') continue
+    const expression = argument.namedChildren[0]
+    if (expression !== undefined) result.push(expression)
+  }
+  return result
+}
+
+/** 数组字面量的按序元素表达式。 */
+function arrayElementsOf(node) {
+  const expression = unwrapExpression(node)
+  if (expression === undefined || expression.type !== 'array_creation_expression') return []
+  const result = []
+  for (const element of expression.namedChildren) {
+    if (element.type !== 'array_element_initializer') continue
+    const value = element.namedChildren[0]
+    if (value !== undefined) result.push(value)
+  }
+  return result
+}
+
+/**
+ * 魔术方法转发目标的轻量描述符（可 JSON 落盘，查询时再解析成类型）。
+ *
+ * 只描述表达式形状：`{kind:'this'}`、`{kind:'property',receiver,name}`、
+ * `{kind:'method',receiver,name}` 等；不会保存语法树或源码。
+ */
+function forwardDescriptorOfExpression(node, env) {
+  const expression = unwrapExpression(node)
+  if (expression === undefined || expression === null) return undefined
+  if (expression.type === 'variable_name') {
+    const name = variableNameOf(expression)
+    if (name === 'this') return { kind: 'this' }
+    return env.get(name)
+  }
+  if (expression.type === 'object_creation_expression') {
+    const target = expression.namedChildren.find(child => ['name', 'qualified_name', 'relative_name'].includes(child.type))
+    if (target === undefined) return undefined
+    const text = target.text.trim()
+    const lower = text.toLowerCase()
+    if (lower === 'static' || lower === 'self') return { kind: 'this' }
+    return { kind: 'type', name: text }
+  }
+  if (expression.type === 'member_call_expression' || expression.type === 'nullsafe_member_call_expression') {
+    const receiver = forwardDescriptorOfExpression(field(expression, 'object'), env)
+    const nameNode = field(expression, 'name')
+    if (receiver === undefined || nameNode === undefined || nameNode.type !== 'name') return undefined
+    return { kind: 'method', receiver, name: nameNode.text }
+  }
+  if (expression.type === 'member_access_expression' || expression.type === 'nullsafe_member_access_expression') {
+    const receiver = forwardDescriptorOfExpression(field(expression, 'object'), env)
+    const nameNode = field(expression, 'name')
+    if (receiver === undefined || nameNode === undefined || nameNode.type !== 'name') return undefined
+    return { kind: 'property', receiver, name: nameNode.text }
+  }
+  if (expression.type === 'scoped_call_expression') {
+    const scopeNode = field(expression, 'scope')
+    const nameNode = field(expression, 'name')
+    if (scopeNode === undefined || nameNode === undefined || nameNode.type !== 'name') return undefined
+    const text = scopeNode.text.trim()
+    const lower = text.toLowerCase()
+    const scope = lower === 'self' || lower === 'static' || lower === 'parent'
+      ? { kind: 'scope', name: lower }
+      : { kind: 'type', name: text }
+    return { kind: 'staticMethod', scope, name: nameNode.text }
+  }
+  return undefined
+}
+
+/** 当前表达式是否就是魔术方法第一个参数（动态方法名）。 */
+function isDynamicMethodVariable(node, methodParam) {
+  const expression = unwrapExpression(node)
+  return expression?.type === 'variable_name' && variableNameOf(expression) === methodParam
+}
+
+/**
+ * 常见转发帮助函数：`forwardCallTo($target, $method, $args)`、
+ * `call_user_func_array([$target, $method], $args)` 等。
+ */
+function forwardedTargetFromArguments(args, env, methodParam) {
+  const methodIndex = args.findIndex(argument => isDynamicMethodVariable(argument, methodParam))
+  if (methodIndex <= 0) return undefined
+  return forwardDescriptorOfExpression(args[0], env)
+}
+
+/** 从 return 表达式提取「动态方法被转发到的目标表达式」。 */
+function forwardTargetOfExpression(node, env, methodParam) {
+  const expression = unwrapExpression(node)
+  if (expression === undefined || expression === null) return undefined
+  if (expression.type === 'member_call_expression' || expression.type === 'nullsafe_member_call_expression') {
+    const nameNode = field(expression, 'name')
+    if (nameNode !== undefined && isDynamicMethodVariable(nameNode, methodParam)) {
+      return forwardDescriptorOfExpression(field(expression, 'object'), env)
+    }
+    const args = callArgumentsOf(expression)
+    const fromArgs = forwardedTargetFromArguments(args, env, methodParam)
+    if (fromArgs !== undefined) return fromArgs
+  }
+  if (expression.type === 'function_call_expression') {
+    const callee = field(expression, 'function')
+    const calleeName = String(callee?.text ?? '').replace(/^\\+/, '').toLowerCase()
+    const args = callArgumentsOf(expression)
+    if (calleeName === 'call_user_func_array' || calleeName === 'call_user_func') {
+      const elements = arrayElementsOf(args[0])
+      if (elements.length >= 2 && isDynamicMethodVariable(elements[1], methodParam)) {
+        return forwardDescriptorOfExpression(elements[0], env)
+      }
+    }
+    const fromArgs = forwardedTargetFromArguments(args, env, methodParam)
+    if (fromArgs !== undefined) return fromArgs
+  }
+  return undefined
+}
+
+/**
+ * `__call` / `__callStatic` 的方法体 → `{ target: descriptor }`。
+ * 只识别静态可确定的显式转发（直接 `$target->$method()`、数组回调、常见 helper），
+ * 不执行 PHP，也不尝试解析任意运行时逻辑。
+ */
+function forwardDescriptorOf(node, params) {
+  const methodName = field(node, 'name')?.text.toLowerCase() ?? ''
+  if (methodName !== '__call' && methodName !== '__callstatic') return undefined
+  const methodParam = params[0]?.name
+  const body = field(node, 'body')
+  if (methodParam === undefined || methodParam === '' || body === undefined) return undefined
+  const env = new Map()
+  for (const assignment of body.descendantsOfType('assignment_expression')) {
+    const left = field(assignment, 'left')
+    const right = field(assignment, 'right')
+    if (left === undefined || left.type !== 'variable_name') continue
+    const name = variableNameOf(left)
+    const descriptor = forwardDescriptorOfExpression(right, env)
+    if (descriptor === undefined) env.delete(name)
+    else env.set(name, descriptor)
+  }
+  for (const returned of body.descendantsOfType('return_statement')) {
+    const value = returned.namedChildren[0]
+    const target = forwardTargetOfExpression(value, env, methodParam)
+    if (target !== undefined) return { target }
+  }
+  return undefined
 }
 
 /** 声明上的修饰符文本（`public` / `static` / `abstract` ...）。 */
@@ -309,7 +639,7 @@ function methodMemberOf(node, lines) {
     const record = parameterOf(parameter, info.docTypes.params)
     if (record !== undefined) params.push(record)
   }
-  return {
+  const member = {
     kind: 'method',
     name: nameNode.text,
     nameRange: rangeOf(nameNode),
@@ -321,6 +651,9 @@ function methodMemberOf(node, lines) {
     returnType: typeTextOf(field(node, 'return_type')),
     abstract: field(node, 'body') === undefined,
   }
+  const forward = forwardDescriptorOf(node, params)
+  if (forward !== undefined) member.forward = forward
+  return member
 }
 
 /** 属性声明 → 每个 property_element 一个成员记录。 */
@@ -468,12 +801,27 @@ function collectClasses(root, fileNamespace, classUses, lines) {
       extends: [],
       implements: [],
       traits: [],
+      mixins: [],
+      docMethods: [],
+      docProperties: [],
       members: [],
       enumBackingType: '',
     }
     const info = docInfoOf(node, lines)
     type.doc = info.doc
     type.docTypes = info.docTypes
+    const tags = classDocTagsOf(info.doc)
+    type.mixins = tags.mixins
+    type.docMethods = tags.docMethods.map(member => ({
+      ...member,
+      nameRange: type.nameRange,
+      range: type.range,
+    }))
+    type.docProperties = tags.docProperties.map(member => ({
+      ...member,
+      nameRange: type.nameRange,
+      range: type.range,
+    }))
     const base = childOfType(node, 'base_clause')
     if (base !== undefined) {
       for (const child of base.namedChildren) {

@@ -52,13 +52,17 @@
     range, nameRange,                 // 声明范围 / 名字范围（UTF-16）
     doc, modifiers,
     extends: [fqn], implements: [fqn], traits: [fqn],
+    mixins: ['Query'],                // 类 docblock 的 @mixin（原文，按文件 use 解析）
+    docMethods: [{ name, params, docTypes, modifiers, virtual: true }],   // @method
+    docProperties: [{ name, type, docTypes, virtual: true }],             // @property*
     enumBackingType: 'string',
     members: [{
       kind: 'method' | 'property' | 'const' | 'enumCase',
       name, nameRange, range,
       doc, modifiers, type, returnType, valueText,
       params: [{ name, type, docType, variadic, byRef, promoted }],
-      docTypes: { params: {}, return: '', var: '' }
+      docTypes: { params: {}, return: '', var: '' },
+      forward: { target: descriptor }   // 仅 __call / __callStatic 的静态可确定转发
     }]
   }],
   functions: [{ name, fqn, nameRange, params, returnType, docTypes, doc }],
@@ -70,6 +74,9 @@
 
 刻意**不存**的东西：语法树、源码、每个标识符的位置、docblock 全文（截断 1200 字符）。
 `names` 是唯一随文件大小线性增长的部分，所以用小写 + 去重 + 排序压到最小。
+
+`forward.target` 是表达式描述符（`this` / `type` / `property` / `method` / `staticMethod`），
+不含源码；索引格式版本随这些字段升到 `2`，旧缓存会被丢弃重建。
 
 位置直接用 tree-sitter 的 `startPosition` / `endPosition`。这个 grammar 的列单位是
 UTF-16 code unit，和 LSP 的 `character` 完全一致，中文与 emoji 不需要换算（`test/parser.test.mjs` 有断言）。
@@ -164,6 +171,12 @@ UTF-16 code unit，和 LSP 的 `character` 完全一致，中文与 emoji 不需
 
 按 PHP 语义：自己 → trait → 父类 → 接口。方法名大小写不敏感；属性名与常量名大小写
 敏感。接口方法在子类里的同名声明即覆盖（用于「实现」与引用合并）。
+
+真实声明找不到时按 `@mixin` 类型、类上的 `@method` / `@property*` 补充。调用查询再对
+`__call` / `__callStatic` 做递归解析：解析 `$target->$method()`、
+`call_user_func_array([$target, $method], ...)`、`forwardCallTo($target, $method, ...)` 的
+目标表达式类型，沿属性/方法返回类型继续查找，并用 visited 集合防止环。目标类型只在
+静态可确定时使用；运行时动态拼接、条件分支里的转发返回「未找到」，不猜同名方法。
 
 ### 6.5 引用（`resolve.mjs`）
 

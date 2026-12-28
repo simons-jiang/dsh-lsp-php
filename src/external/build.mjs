@@ -66,6 +66,14 @@ function expandRef(record, rawText) {
   return expandTypeName(lightContext(record), rawText).map((fqn) => fqn.replace(/^\\+/, ''))
 }
 
+/** 收集魔术转发描述符里的显式类名（`new Foo()` / `Foo::...`）。 */
+function collectDescriptorRefs(descriptor, raw) {
+  if (descriptor === undefined || descriptor === null || typeof descriptor !== 'object') return
+  if (descriptor.kind === 'type' && typeof descriptor.name === 'string') raw.push(descriptor.name)
+  collectDescriptorRefs(descriptor.receiver, raw)
+  collectDescriptorRefs(descriptor.scope, raw)
+}
+
 /**
  * 收集一个记录里引用到的类名。
  *
@@ -81,9 +89,18 @@ function referencesOf(record) {
   }
   for (const type of record.classes ?? []) {
     for (const text of [...(type.extends ?? []), ...(type.implements ?? []), ...(type.traits ?? [])]) resolved.push(text)
+    for (const text of type.mixins ?? []) raw.push(text)
     for (const member of type.members ?? []) {
       raw.push(member.type, member.returnType, member.docTypes?.var, member.docTypes?.return)
       for (const parameter of member.params ?? []) raw.push(parameter.type, parameter.docType)
+      collectDescriptorRefs(member.forward?.target, raw)
+    }
+    for (const member of type.docMethods ?? []) {
+      raw.push(member.docTypes?.return)
+      for (const parameter of member.params ?? []) raw.push(parameter.type, parameter.docType)
+    }
+    for (const member of type.docProperties ?? []) {
+      raw.push(member.type, member.docTypes?.var)
     }
   }
   for (const fn of record.functions ?? []) {
