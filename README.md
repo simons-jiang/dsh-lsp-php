@@ -46,6 +46,11 @@ code action、语义高亮。目标是把「AI 和代码工作区真正需要的
   `catch`、`instanceof`、Attribute、`Foo::class`）；
 - 方法：`$this->m()`、`$obj->m()`、`Foo::m()`、`self::` / `static::` / `parent::`；
   接收者类型来自参数/属性/构造器提升/赋值右侧/链式方法返回值/docblock；
+- 类 docblock 的 `@mixin`、`@method`、`@property` / `@property-read`，以及
+  `__call` / `__callStatic` 里静态可确定的显式转发（`$target->$method()`、
+  `call_user_func_array([$target, $method], ...)`、`forwardCallTo($target, $method, ...)`）。
+  用于 ThinkPHP、Laravel、Yii 等框架把 `where` / `whereExists` 等查询方法转发到
+  Query/Builder 的常见写法；依赖运行时拼装的方法名仍按 best effort 处理；
 - 属性：`$this->p`、`$obj->p`、`Foo::$p`（含构造器提升属性、父类与 Trait 里的声明）；
 - 类常量与枚举 case：`Foo::CONST`、`self::Case`、`OrderStatus::Pending`；
 - 函数：同命名空间、`use function` 别名、全局回退；
@@ -146,7 +151,7 @@ Java/TypeScript 配置时的合并写法、Windows 路径、验证与卸载）�
 ## 索引与边界
 
 - **索引只存声明事实**：命名空间、use、类型/函数/常量及其成员签名、docblock 摘要、
-  文件内出现过的标识符集合（引用查询的候选文件过滤）。不存语法树、不存源码。
+  以及 `@mixin` / `@method` / `@property` 和魔术转发的轻量描述符；不存语法树、不存源码。
 - **增量刷新**：每次语义查询前同步按 mtime/size 核对，未变化的文件直接复用；有变化
   才重建查询映射并落盘，查询不会读到旧分支的行号。
 - **Composer 外部类型**：从工作区代码收集被引用的类名 → 用

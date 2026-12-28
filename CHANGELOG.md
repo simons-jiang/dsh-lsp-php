@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **类 docblock 与魔术转发的方法解析**：
+  - 解析类上的 `@mixin`、`@method`、`@property` / `@property-read` / `@property-write`，
+    成员查找把 mixin 真实成员、虚拟方法与虚拟属性纳入（索引格式版本升到 2）；
+  - 识别 `__call` / `__callStatic` 的常见显式转发（`$target->$method()`、
+    `call_user_func_array([$target, $method], ...)`、`forwardCallTo($target, $method, ...)`），
+    沿成员类型/返回类型递归解析并防止循环；
+  - ThinkPHP、Laravel、Yii 风格 fixture 覆盖静态查询入口、属性转发和链式返回类型；
+    运行时动态拼装的方法仍按 best effort 处理，找不到时不猜同名方法。
+
 ## 0.0.3
 
 - **切分支或改文件后，查询仍返回旧分支的行号**：原来按 3 秒节流的后台核对不会等待结果，首个查询仍可能读旧索引；现在每次定义、引用、实现和悬停前都 await mtime + size 增量核对，工作区和 Composer 外部源码有变化才重建映射并落盘，没有变化只做 stat 扫描。
